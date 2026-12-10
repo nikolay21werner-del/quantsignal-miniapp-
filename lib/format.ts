@@ -1,17 +1,39 @@
-export function fmtPrice(n: number): string {
+export function fmtPrice(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
-  if (n >= 1000) return `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-  if (n >= 1) return `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-  return `$${n.toLocaleString("en-US", { maximumFractionDigits: 6 })}`;
+  if (n >= 1000) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }).format(n);
+  }
+  if (n >= 1) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(n);
+  }
+  const digits = n < 0.01 ? 6 : 4;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: digits,
+  }).format(n);
 }
 
-export function fmtCompact(n: number): string {
+export function fmtPct(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
-  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  const sign = n > 0 ? "+" : "";
+  return `${sign}${n.toFixed(2)}%`;
 }
 
-export function fmtPct(n: number): string {
+export function fmtCompact(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
-  const s = n.toFixed(2);
-  return `${n >= 0 ? "+" : ""}${s}%`;
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(n);
 }
