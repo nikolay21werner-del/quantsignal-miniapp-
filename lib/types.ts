@@ -17,11 +17,16 @@ export type Signal = {
   name: string;
   image: string;
   side: "LONG" | "SHORT";
-  confidence: number; // 0..100
+  confidence: number;
   entry: number;
   target: number;
   stop: number;
   horizon: string;
   rationale: string;
   status: "active" | "hit" | "stopped";
+};
+
+export type Holding = {
+  coinId: string;
+  units: number;
 };
