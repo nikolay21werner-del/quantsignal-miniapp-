@@ -7,6 +7,7 @@ const nextConfig = {
       { protocol: "https", hostname: "coin-images.coingecko.com" },
     ],
   },
+  poweredByHeader: false,
 };
 
 module.exports = nextConfig;
