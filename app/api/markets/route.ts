@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 const COINS = [
   "bitcoin",
@@ -23,22 +24,35 @@ export async function GET() {
 
   try {
     const res = await fetch(url, {
-      headers: { accept: "application/json" },
+      headers: {
+        accept: "application/json",
+        "user-agent": "QUANTSIGNAL-MiniApp/0.3",
+      },
       next: { revalidate: 30 },
     });
-    if (!res.ok) throw new Error(`coingecko ${res.status}`);
+
+    if (!res.ok) {
+      return NextResponse.json(
+        { ok: false, error: `CoinGecko ${res.status}`, coins: [], ts: Date.now() },
+        { status: 200 },
+      );
+    }
+
     const data = await res.json();
-    const coins = (data as any[]).map((c) => ({
+    const coins = (Array.isArray(data) ? data : []).map((c: any) => ({
       id: c.id,
-      symbol: (c.symbol || "").toUpperCase(),
+      symbol: String(c.symbol || "").toUpperCase(),
       name: c.name,
       image: c.image,
-      price: c.current_price,
-      change24h: c.price_change_percentage_24h,
-      marketCap: c.market_cap,
-      volume: c.total_volume,
-      sparkline: c.sparkline_in_7d?.price?.slice(-24) ?? [],
+      price: Number(c.current_price) || 0,
+      change24h: Number(c.price_change_percentage_24h) || 0,
+      marketCap: Number(c.market_cap) || 0,
+      volume: Number(c.total_volume) || 0,
+      sparkline: Array.isArray(c.sparkline_in_7d?.price)
+        ? c.sparkline_in_7d.price.slice(-24)
+        : [],
     }));
+
     return NextResponse.json({ ok: true, coins, ts: Date.now() });
   } catch (e) {
     return NextResponse.json(
