@@ -22,7 +22,7 @@ export function Sparkline({
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const color = positive ? "#3DDC97" : "#FF5C7A";
-  const id = `sg-${positive ? "p" : "n"}-${data.length}`;
+  const id = `sg-${positive ? "p" : "n"}-${data.length}-${width}`;
 
   return (
     <svg width={width} height={height} className="overflow-visible" aria-hidden>
@@ -40,7 +40,10 @@ export function Sparkline({
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <polygon points={`0,${height} ${pts.join(" ")} ${width},${height}`} fill={`url(#${id})`} />
+      <polygon
+        points={`0,${height} ${pts.join(" ")} ${width},${height}`}
+        fill={`url(#${id})`}
+      />
     </svg>
   );
 }
